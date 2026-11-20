@@ -578,7 +578,7 @@ Link lengths that give the motion are only a candidate. They must pass every ana
 </details>
 
 :::tip[Instrument it]
-Put a load cell, or a pin fitted with a strain gauge, in the joint with the highest force. Put a current sensor (an ACS712 in line, or an INA219 on the supply) on the drive motor, because the motor current follows the torque that the linkage needs. Read them with an [ESP32 or STM32](/education/sensor-actuator-interfacing-stm32/), [stream the readings](/education/iot-systems/), and let siliconwit.io [warn when a joint force rises past its rating](https://siliconwit.io).
+Put a load cell, or a pin fitted with a strain gauge, in the joint with the highest force. Put a current sensor (an ACS712 in line, or an INA219 on the supply) on the drive motor, because the motor current follows the torque that the linkage needs. Read them with an [ESP32 or STM32](/education/sensor-actuator-interfacing-stm32/) and [stream the readings](/education/iot-systems/) to a broker you run, or to [siliconwit.io](https://siliconwit.io), our monitoring service, which warns you when a joint force rises past its rating; it works with any MQTT client.
 :::
 
 ## Summary and Course Conclusion
