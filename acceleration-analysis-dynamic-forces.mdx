@@ -747,6 +747,294 @@ In this picture the blue tangential arrow runs to the far left point, and the pu
 
 </details>
 
+## Engineering problems
+
+<InArticleAd />
+
+
+### Problem 1: The crank pin of a punch press
+
+A punch press drives its ram from a crank. The crank pin carries the connecting rod, and its bearing must carry the force that accelerates the pin. Find the acceleration of the pin at full speed, and again during start-up, when the motor is still speeding the crank up.
+
+```text
+                A o  crank pin
+                 ╱
+                ╱
+  r = 60 mm    ╱
+              ╱
+             ╱      ω, α counterclockwise
+            ╱
+        O o ───────────────────► x
+     crank shaft
+```
+
+**Given:**
+- Crank radius $r = 60$ mm
+- Full speed: 120 rev/min, constant
+- During start-up, at one instant: $\omega = 6$ rad/s and $\alpha = 15 \text{ rad/s}^2$
+
+**Find:** the acceleration of the crank pin at full speed, and its total acceleration at the start-up instant.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Full speed in rad/s.**
+
+   $$\omega = \frac{2\pi \times 120}{60} = 12.566 \text{ rad/s}$$ ✅
+
+2. **Full speed: normal part only.** The speed is constant, so $\alpha = 0$ and there is no tangential part:
+
+   $$a^n = \omega^2 r = 12.566^2 \times 60 = 9475 \text{ mm/s}^2 = 9.47 \text{ m/s}^2$$ ✅
+
+3. **Start-up: both parts.**
+
+   $$a^n = 6^2 \times 60 = 2160 \text{ mm/s}^2, \qquad a^t = 15 \times 60 = 900 \text{ mm/s}^2$$ ✅
+
+4. **Start-up: total.** The two parts are at right angles:
+
+   $$a = \sqrt{2160^2 + 900^2} = 2340 \text{ mm/s}^2$$ ✅
+
+5. **Answer and check.** <span data-check="9475" data-unit="mm/s²" data-label="Pin acceleration at full speed" /> <span data-check="2340" data-unit="mm/s²" data-label="Total pin acceleration during start-up" /> At full speed the pin accelerates at 9475 mm/s², all of it toward the shaft. At the start-up instant it is 2340 mm/s², and it points $\arctan(900/2160) = 22.6^\circ$ away from the line of the crank, toward the direction of turning. Check: even with a large angular acceleration, the tangential part is smaller here, because $\alpha r$ grows with $\alpha$ while $\omega^2 r$ grows with the square of the speed. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: How hard an engine shakes its mounts
+
+A small single-cylinder engine drives a generator set. The reciprocating mass, the piston with its pin and the top part of the rod, pulls on the engine block each time the piston turns round. The mounts must carry that force.
+
+```text
+                A o  crank pin
+                 ╱ ╲
+                ╱   ╲
+crank r        ╱     ╲   rod l
+              ╱       ╲
+             ╱         ╲
+            ╱           ╲
+           ╱  θ          ╲ ┌──────────┐
+       O₂ o ─ ─ ─ ─ ─ ─ ─ o│  piston  │ ──► +x
+                           └──────────┘
+                      wrist pin
+```
+
+**Given:**
+- Crank $r = 40$ mm, rod $l = 160$ mm, no offset (the IC Engine preset of the crank-slider simulator)
+- Speed 3000 rev/min, constant
+- Reciprocating mass $m = 0.5$ kg
+- Piston acceleration $a_P = -r\omega^2\left(\cos\theta + \dfrac{r}{l}\cos 2\theta\right)$ and shaking force $F_\text{shake} = -m\,a_P$
+
+**Find:** the piston acceleration at top dead centre, and the shaking force at top dead centre ($\theta = 0^\circ$) and at bottom dead centre ($\theta = 180^\circ$).
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Speed and the reference value.** Work in metres:
+
+   $$\omega = \frac{2\pi \times 3000}{60} = 314.16 \text{ rad/s}, \qquad r\omega^2 = 0.04 \times 314.16^2 = 3948 \text{ m/s}^2$$ ✅
+
+2. **Piston acceleration at TDC.** $\cos 0^\circ = 1$, $\cos(2 \times 0^\circ) = 1$ and $r/l = 0.25$:
+
+   $$a_P = -3948\,(1 + 0.25) = -4935 \text{ m/s}^2$$ ✅
+
+3. **Shaking force at TDC.**
+
+   $$F_\text{shake} = -m\,a_P = -0.5 \times (-4935) = +2467 \text{ N}$$ ✅
+
+4. **Shaking force at BDC.** $\cos 180^\circ = -1$ and $\cos 360^\circ = +1$:
+
+   $$a_P = -3948\,(-1 + 0.25) = +2961 \text{ m/s}^2, \qquad F_\text{shake} = -0.5 \times 2961 = -1480 \text{ N}$$ ✅
+
+5. **Answer and check.** <span data-check="-4935" data-unit="m/s²" data-label="Piston acceleration at TDC" /> <span data-check="2467" data-unit="N" data-label="Shaking force at TDC" /> <span data-check="-1480" data-unit="N" data-label="Shaking force at BDC" /> At TDC the piston accelerates at $-4935$ m/s², about 500 times gravity, and pulls the engine with $+2467$ N. At BDC the force is $-1480$ N, the other way. Check by the harmonics: the primary part is $m r\omega^2 = 1974$ N and the secondary $1974 \times 0.25 = 493$ N. They add at TDC ($2467$ N) and subtract at BDC ($1480$ N). In the crank-slider simulator the IC Engine preset runs at 60 rev/min, where the same formula gives $-40 \times 6.283^2 \times 1.25 = -1974 \text{ mm/s}^2$ at TDC on the acceleration chart. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: Starting a vehicle hoist
+
+A two-stage scissor hoist in a workshop lifts a vehicle. As it starts to rise, the arms turn faster and faster, and the actuator must also supply the force that accelerates the load. Find that extra force at one instant.
+
+```text
+      platform
+   o═══════════o   ▲
+    ╲         ╱    │
+     ╲       ╱     │
+      ╲     ╱      │
+       ╲   ╱       │
+        ╲ ╱        │ each arm L = 500 mm
+         ╳         │
+        ╱ ╲        │
+       ╱   ╲       │
+      ╱     ╲      │
+     ╱       ╲     │
+    ╱         ╲    │
+   o           o   │ h = nL sin θ, n = 2 stages
+    ╲         ╱    │
+     ╲       ╱     │
+      ╲     ╱      │
+       ╲   ╱       │
+        ╲ ╱        │
+         ╳         │
+        ╱ ╲        │
+       ╱   ╲       │
+      ╱     ╲      │
+     ╱θ      ╲     │
+    ╱         ╲    │
+   o═══════════o   ▼
+      base
+```
+
+**Given:**
+- Arm length $L = 500$ mm, $n = 2$ stages (the Auto Hoist preset of the scissor lift simulator)
+- At the instant: $\theta = 20^\circ$, $\dot\theta = 0.3$ rad/s, $\ddot\theta = 0.5 \text{ rad/s}^2$
+- Mass of the vehicle: 800 kg
+- Platform acceleration $a = nL(\cos\theta\,\ddot\theta - \sin\theta\,\dot\theta^2)$
+
+**Find:** the platform acceleration, and the extra force needed to accelerate the vehicle.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **The part from the angular acceleration.**
+
+   $$nL\cos\theta\,\ddot\theta = 2 \times 500 \times 0.9397 \times 0.5 = 469.8 \text{ mm/s}^2$$ ✅
+
+2. **The part from the angular velocity.** It takes away, because the height grows more slowly as the arms rise:
+
+   $$nL\sin\theta\,\dot\theta^2 = 2 \times 500 \times 0.3420 \times 0.09 = 30.8 \text{ mm/s}^2$$ ✅
+
+3. **Platform acceleration.**
+
+   $$a = 469.8 - 30.8 = 439.1 \text{ mm/s}^2 = 0.4391 \text{ m/s}^2$$ ✅
+
+4. **Inertia force.** By d'Alembert, the load acts on the platform as if it weighed more by $m a$:
+
+   $$F = m a = 800 \times 0.4391 = 351 \text{ N}$$ ✅
+
+5. **Answer and check.** <span data-check="439.1" data-unit="mm/s²" data-label="Platform acceleration" /> <span data-check="351" data-unit="N" data-label="Extra force to accelerate the vehicle" /> The platform accelerates at 439.1 mm/s², and the vehicle needs an extra 351 N. The weight is $800 \times 9.81 = 7848$ N, so the start adds about 4.5%. Check: a smooth start keeps the extra small. Starting twice as hard ($\ddot\theta = 1.0$) would add about 727 N, so the actuator force limit must allow for the start, not only for the static load. ✅
+
+</Steps>
+
+</details>
+
+### Problem 4: Coriolis on a pick-and-place arm
+
+A cylindrical robot picks parts from a conveyor. Its arm turns about a vertical axis at $O$, and a slide in the arm carries the gripper outward at the same time. Both motions are steady, yet the gripper accelerates, and the gripper fingers must hold the part against that acceleration.
+
+```text
+  top view
+                                          arm turns at ω = 2 rad/s, counterclockwise about O
+                                        ▲
+                                        │
+                                     ┌───────┐
+    O o ═════════════════════════════│gripper│ ──► extends at 0.5 m/s
+                                     └───────┘
+        slide along the arm, r = 0.6 m from O to the gripper
+
+
+```
+
+**Given:**
+- Arm angular velocity $\omega = 2$ rad/s, constant
+- Gripper distance from $O$: $r = 0.6$ m, moving outward at $\dot r = 0.5$ m/s, constant
+- Mass of the part: 3 kg
+
+**Find:** the Coriolis acceleration, the total acceleration of the part, and the force the fingers must apply to give it that acceleration.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Normal part**, toward $O$:
+
+   $$a^n = \omega^2 r = 2^2 \times 0.6 = 2.4 \text{ m/s}^2$$ ✅
+
+2. **Tangential part.** The arm turns at a constant rate, so $\alpha = 0$ and $a^t = 0$. The slide speed is constant, so the slip acceleration $\ddot r$ is also 0. ✅
+
+3. **Coriolis part.** The gripper slides along an arm that turns, so:
+
+   $$a^c = 2\,\omega\,\dot r = 2 \times 2 \times 0.5 = 2.0 \text{ m/s}^2$$
+
+   It is at right angles to the arm: the slip velocity turned $90^\circ$ the way the arm turns. ✅
+
+4. **Total acceleration.** The normal and the Coriolis parts are at right angles:
+
+   $$a = \sqrt{2.4^2 + 2.0^2} = 3.12 \text{ m/s}^2$$ ✅
+
+5. **Force on the part.**
+
+   $$F = m a = 3 \times 3.124 = 9.37 \text{ N}$$ ✅
+
+6. **Answer and check.** <span data-check="2" data-unit="m/s²" data-label="Coriolis acceleration" /> <span data-check="3.12" data-unit="m/s²" data-label="Total acceleration" /> <span data-check="9.37" data-unit="N" data-label="Force on the part" /> The Coriolis part is 2.0 m/s², the total is 3.12 m/s², and the fingers must push the part with 9.37 N, sideways as well as inward. Check: with the slide stopped ($\dot r = 0$) only the normal part remains, $3 \times 2.4 = 7.2$ N. The Coriolis part adds a sideways push that a gripper designed only for the inward pull could miss. ✅
+
+</Steps>
+
+</details>
+
+### Problem 5: Angular accelerations of the folding blade
+
+For the carton erector of the position and velocity problems, find the angular accelerations of the coupler and the blade when the crank stands straight up. The motor turns the crank at a constant 12 rad/s. The blade's angular acceleration sets the inertia torque that the blade puts on the linkage.
+
+```text
+         A o──────────────────────────o B
+           │    coupler b = 110       │
+crank a    │                          │ follower c = 70
+= 30       │                          │ (folding blade)
+           │                          │
+           │                          │
+        O₂ o──────────────────────────o O₄
+                 ground d = 90
+```
+
+**Given:**
+- Crank $a = 30$ mm, coupler $b = 110$ mm, follower $c = 70$ mm, ground $d = 90$ mm
+- $\theta_2 = 90^\circ$, $\theta_3 = 20.65^\circ$, $\theta_4 = 79.35^\circ$
+- $\omega_2 = 12$ rad/s constant ($\alpha_2 = 0$), $\omega_3 = 0.708$ rad/s, $\omega_4 = 5.632$ rad/s
+- The acceleration loop:
+
+  $$-b\,\alpha_3\sin\theta_3 + c\,\alpha_4\sin\theta_4 = a\omega_2^2\cos\theta_2 + b\omega_3^2\cos\theta_3 - c\omega_4^2\cos\theta_4$$
+  $$b\,\alpha_3\cos\theta_3 - c\,\alpha_4\cos\theta_4 = a\omega_2^2\sin\theta_2 + b\omega_3^2\sin\theta_3 - c\omega_4^2\sin\theta_4$$
+
+**Find:** the angular acceleration of the coupler, $\alpha_3$, and of the blade, $\alpha_4$.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Right side, first equation.** $\omega_3^2 = 0.5006$ and $\omega_4^2 = 31.72$:
+
+   $$30 \times 144 \times 0 + 110 \times 0.5006 \times 0.9357 - 70 \times 31.72 \times 0.1848 = 0 + 51.5 - 410.2 = -358.6 \text{ mm/s}^2$$ ✅
+
+2. **Right side, second equation.**
+
+   $$30 \times 144 \times 1 + 110 \times 0.5006 \times 0.3527 - 70 \times 31.72 \times 0.9828 = 4320 + 19.4 - 2182.1 = 2157.3 \text{ mm/s}^2$$ ✅
+
+3. **The two equations with numbers.** $b\sin\theta_3 = 38.80$, $b\cos\theta_3 = 102.93$, $c\sin\theta_4 = 68.80$, $c\cos\theta_4 = 12.93$ (all in mm):
+
+   $$-38.80\,\alpha_3 + 68.80\,\alpha_4 = -358.6$$
+   $$102.93\,\alpha_3 - 12.93\,\alpha_4 = 2157.3$$ ✅
+
+4. **Solve.** The determinant is $(-38.80)(-12.93) - (68.80)(102.93) = -6579.5$:
+
+   $$\alpha_3 = \frac{(-358.6)(-12.93) - (68.80)(2157.3)}{-6579.5} = 21.85 \text{ rad/s}^2$$
+
+   $$\alpha_4 = \frac{(-38.80)(2157.3) - (-358.6)(102.93)}{-6579.5} = 7.11 \text{ rad/s}^2$$ ✅
+
+5. **Answer and check.** <span data-check="21.85" data-unit="rad/s²" data-label="Coupler angular acceleration" /> <span data-check="7.11" data-unit="rad/s²" data-label="Blade angular acceleration" /> $\alpha_3 = 21.85 \text{ rad/s}^2$ and $\alpha_4 = 7.11 \text{ rad/s}^2$, both counterclockwise. $\omega_4$ and $\alpha_4$ have the same sign, so the blade is speeding up. Check from the velocity solution: at $\theta_2 = 89^\circ$ the blade turns at 5.6209 rad/s and at $91^\circ$ at 5.6416 rad/s. The crank turns those $2^\circ$ ($0.0349$ rad) in $0.0349/12 = 0.00291$ s, so $\alpha_4 \approx 0.0207/0.00291 = 7.11 \text{ rad/s}^2$. ✅
+
+</Steps>
+
+</details>
+
 ## Summary and Next Steps
 
 <InArticleAd />

@@ -581,6 +581,273 @@ Link lengths that give the motion are only a candidate. They must pass every ana
 Put a load cell, or a pin fitted with a strain gauge, in the joint with the highest force. Put a current sensor (an ACS712 in line, or an INA219 on the supply) on the drive motor, because the motor current follows the torque that the linkage needs. Read them with an [ESP32 or STM32](/education/sensor-actuator-interfacing-stm32/) and [stream the readings](/education/iot-systems/) to a broker you run, or to [siliconwit.io](https://siliconwit.io), our monitoring service, which warns you when a joint force rises past its rating; it works with any MQTT client.
 :::
 
+## Engineering problems
+
+<InArticleAd />
+
+
+### Problem 1: Clamping force of a welding fixture
+
+A welding fixture holds a part with a toggle clamp. The operator pushes the handle with 150 N, and the clamp rests $3^\circ$ past dead centre, so it stays locked while the part is welded.
+
+```text
+                          │ hand force F_h
+    O₂                    ▼ A                   B
+     o────────────────────o────────────────────o ──► clamping force
+    ▓▓▓                                       ▓▓▓ guide
+
+   each link lies α = 3° past the straight line O₂B (not to scale)
+
+```
+
+**Given:**
+- Hand force $F_h = 150$ N
+- Lock margin $\alpha = 3^\circ$
+- Efficiency $\eta = 0.8$
+- Mechanical advantage $\text{MA} = \dfrac{\eta}{2\tan\alpha}$
+
+**Find:** the mechanical advantage and the clamping force.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Ideal mechanical advantage.**
+
+   $$\text{MA}_\text{ideal} = \frac{1}{2\tan 3^\circ} = \frac{1}{2 \times 0.05241} = 9.54$$ ✅
+
+2. **With friction.**
+
+   $$\text{MA} = 0.8 \times 9.54 = 7.63$$ ✅
+
+3. **Clamping force.**
+
+   $$F_\text{clamp} = 7.63 \times 150 = 1145 \text{ N}$$ ✅
+
+4. **Answer and check.** <span data-check="7.63" data-label="Mechanical advantage" /> <span data-check="1145" data-unit="N" data-label="Clamping force" /> The clamp multiplies the hand force by 7.63 and holds the part with 1145 N. Check: the worked toggle clamp of this lesson, at $5^\circ$ and $\eta = 0.75$, gave an advantage of 4.3. A smaller lock margin gives more force: at $1^\circ$ the ideal value would be 28.6. But a very small margin makes the clamp sensitive to wear, because a little wear can move it back over dead centre and it opens. You can set the lock margin in the toggle clamp simulator and watch the force amplification change. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: Pin and link of a gripper finger
+
+A pneumatic gripper closes its fingers with links. Each finger link is pinned in a clevis at one end and carries the gripping force at the other. Check the pin and the link, and resize what fails.
+
+```text
+ clevis     link, t = 5 mm thick, w = 16 mm wide
+ ┌──┐
+ │o ├════════════════════════════════o
+ └──┘                                │
+ pin, d = 6 mm                       ▼ F = 2.4 kN at the finger
+  ◄─────────── L = 30 mm ────────────►
+
+
+```
+
+**Given:**
+- Force on the finger and on the pin: $F = 2.4$ kN, at right angles to the link
+- Pin diameter $d = 6$ mm, in a clevis (double shear)
+- Link: thickness $t = 5$ mm, width $w = 16$ mm in the plane of bending, moment arm $L = 30$ mm
+- Steel with yield strength $\sigma_y = 300$ MPa; required safety factor $N = 2$
+- $\tau_y = 0.5\,\sigma_y$ (Tresca); $\sigma = \dfrac{6FL}{t w^2}$
+
+**Find:** the shear stress in the pin and its safety factor, the bending stress in the link and its safety factor, and the link width that gives $N = 2$.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Pin shear stress.** Two cut planes:
+
+   $$A_s = 2 \times \frac{\pi \times 6^2}{4} = 56.55 \text{ mm}^2, \qquad \tau = \frac{2400}{56.55} = 42.4 \text{ MPa}$$ ✅
+
+2. **Pin safety factor**, against the yield stress in shear:
+
+   $$\tau_y = 0.5 \times 300 = 150 \text{ MPa}, \qquad N_\text{pin} = \frac{150}{42.4} = 3.53$$ ✅
+
+3. **Link bending stress.**
+
+   $$\sigma = \frac{6 \times 2400 \times 30}{5 \times 16^2} = \frac{432{,}000}{1280} = 337.5 \text{ MPa}$$ ✅
+
+4. **Link safety factor.**
+
+   $$N_\text{link} = \frac{300}{337.5} = 0.89$$
+
+   Below 1: the link would yield. ✅
+
+5. **New link width.** For $N = 2$ the stress may be at most $300/2 = 150$ MPa:
+
+   $$w = \sqrt{\frac{6FL}{t\,\sigma_\text{allow}}} = \sqrt{\frac{432{,}000}{5 \times 150}} = \sqrt{576} = 24 \text{ mm}$$ ✅
+
+6. **Answer and check.** <span data-check="42.4" data-unit="MPa" data-label="Pin shear stress" /> <span data-check="3.53" data-label="Pin safety factor" /> <span data-check="337.5" data-unit="MPa" data-label="Link bending stress" /> <span data-check="24" data-unit="mm" data-label="New link width" /> The pin is safe ($\tau = 42.4$ MPa, $N = 3.53$). The link governs: at 337.5 MPa it would yield, so make it 24 mm wide. Check: at $w = 24$ mm, $\sigma = 432{,}000/(5 \times 576) = 150$ MPa and $N = 2.0$. The width is squared in the stress, so 1.5 times the width gives $1/2.25$ of the stress. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: Actuator force of a loading dock lift
+
+A loading dock lift raises up to 8000 N with a horizontal actuator between its base pins. The actuator force grows quickly as the platform comes down. Find the force near the bottom, and the lowest angle a 20 kN actuator can handle.
+
+```text
+      platform
+   o═══════════o   ▲
+    ╲         ╱    │
+     ╲       ╱     │
+      ╲     ╱      │    arm length L, one stage
+       ╲   ╱       │
+        ╲ ╱        │
+         ╳         │ h
+        ╱ ╲        │
+       ╱   ╲       │
+      ╱     ╲      │
+     ╱θ      ╲     │
+    ╱         ╲    │
+   o═══════════o   ▼
+   ◄─── S ─────►
+       base
+```
+
+**Given:**
+- Load $W = 8000$ N, arm length $L = 400$ mm, one stage (the Loading Dock preset of the scissor lift simulator)
+- Horizontal actuator between the base pins: $F_\text{act} = W\cot\theta$
+- Rated actuator force: 20 kN
+
+**Find:** the actuator force at $\theta = 15^\circ$, the lowest scissor angle the 20 kN actuator can lift from, and the platform height at that angle.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Force at $15^\circ$.**
+
+   $$F_\text{act} = 8000 \times \cot 15^\circ = 8000 \times 3.732 = 29{,}856 \text{ N}$$
+
+   That is more than the rated 20 kN. ✅
+
+2. **Lowest angle for 20 kN.**
+
+   $$\cot\theta = \frac{20{,}000}{8000} = 2.5 \;\Rightarrow\; \tan\theta = 0.4, \qquad \theta = 21.80^\circ$$ ✅
+
+3. **Platform height at that angle.**
+
+   $$h = nL\sin\theta = 400 \times \sin 21.80^\circ = 148.5 \text{ mm}$$ ✅
+
+4. **Answer and check.** <span data-check="29856" data-unit="N" data-label="Actuator force at 15°" /> <span data-check="21.8" data-unit="deg" data-label="Lowest scissor angle" data-tol="0.3" /> <span data-check="148.5" data-unit="mm" data-label="Platform height at that angle" /> At $15^\circ$ the actuator would need 29,856 N, so the lift must not start that low. The 20 kN actuator lifts from $21.80^\circ$, a platform height of 148.5 mm. Check: at $45^\circ$ the force equals the load, 8000 N, and it falls further above that. In the simulator the Loading Dock preset reads a little higher than $W\cot\theta$, because it adds the weight of the arms. A diagonal actuator would lower the force at small angles. ✅
+
+</Steps>
+
+</details>
+
+### Problem 4: Transmission angle of the folding blade
+
+The carton erector folds each flap with a four-bar crank-rocker. The blade needs 4 N·m of torque at the follower. Find where in the turn the linkage passes force worst, and what that costs in coupler force.
+
+```text
+         A o──────────────────────────o B
+           │    coupler b = 110       │
+crank a    │                          │ follower c = 70
+= 30       │                          │ (folding blade)
+           │                          │
+           │                          │
+        O₂ o──────────────────────────o O₄
+                 ground d = 90
+```
+
+**Given:**
+- Crank $a = 30$ mm, coupler $b = 110$ mm, follower $c = 70$ mm, ground $d = 90$ mm
+- Transmission angle $\cos\mu = \dfrac{b^2 + c^2 - a^2 - d^2 + 2ad\cos\theta_2}{2bc}$; it is smallest at $\theta_2 = 0^\circ$ and largest at $\theta_2 = 180^\circ$
+- Follower torque $T_4 = 4$ N·m $= F_{34}\,c\sin\mu$
+- Design guide: $\mu \ge 40^\circ$
+
+**Find:** the smallest and the largest transmission angle, and the coupler force needed for 4 N·m at the smallest one.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Smallest angle, at $\theta_2 = 0^\circ$.** Then $a^2 + d^2 - 2ad = (d - a)^2 = 3600$:
+
+   $$\cos\mu_\text{min} = \frac{12100 + 4900 - 3600}{2 \times 110 \times 70} = \frac{13400}{15400} = 0.8701, \qquad \mu_\text{min} = 29.53^\circ$$ ✅
+
+2. **Largest angle, at $\theta_2 = 180^\circ$.** Then $(d + a)^2 = 14400$:
+
+   $$\cos\mu_\text{max} = \frac{17000 - 14400}{15400} = 0.1688, \qquad \mu_\text{max} = 80.28^\circ$$ ✅
+
+3. **Coupler force at the worst instant.** With $c = 0.070$ m and $\sin 29.53^\circ = 0.4928$:
+
+   $$F_{34} = \frac{T_4}{c\sin\mu} = \frac{4}{0.070 \times 0.4928} = 116.0 \text{ N}$$ ✅
+
+4. **Coupler force at the best instant.** $\sin 80.28^\circ = 0.9856$:
+
+   $$F_{34} = \frac{4}{0.070 \times 0.9856} = 58.0 \text{ N}$$ ✅
+
+5. **Answer and check.** <span data-check="29.53" data-unit="deg" data-label="Smallest transmission angle" data-tol="0.3" /> <span data-check="80.28" data-unit="deg" data-label="Largest transmission angle" data-tol="0.3" /> <span data-check="116" data-unit="N" data-label="Coupler force at the smallest angle" /> The angle runs from $29.53^\circ$ to $80.28^\circ$. At the worst instant the coupler must push with 116.0 N, twice the 58.0 N of the best instant, for the same torque. The smallest angle is below the $40^\circ$ guide, so the fold should happen away from $\theta_2 = 0^\circ$. Check with the position problem: at $\theta_2 = 90^\circ$ the formula gives $\mu = 58.70^\circ$, and $\theta_4 - \theta_3 = 79.35^\circ - 20.65^\circ = 58.70^\circ$. ✅
+
+</Steps>
+
+</details>
+
+### Problem 5: Synthesise a crank-rocker for a stacker arm
+
+A stacking machine needs an arm that swings $60^\circ$ back and forth, driven by a motor that turns all the way round. The frame fixes the two pivots 120 mm apart, and the arm (the rocker) is 60 mm long. Use the limit-position method to find the crank and the coupler, then check how well the result passes force.
+
+```text
+                 B₁ o            o B₂
+                     ╲          ╱
+                      ╲        ╱
+                       ╲      ╱       rocker c = 60 mm in its two end positions,
+                        ╲    ╱        ψ = 60° apart, placed evenly about the vertical at O₄
+                         ╲  ╱
+                          ╲╱
+  O₂ o─────────────────────o O₄
+            d = 120 mm
+```
+
+**Given:**
+- Ground $d = 120$ mm, $O_2$ at $(0, 0)$ and $O_4$ at $(120, 0)$ mm
+- Rocker $c = 60$ mm, swing $\psi = 60^\circ$, the two end positions at $120^\circ$ and $60^\circ$ from the ground line at $O_4$
+- At the end positions the crank and the coupler lie on one line: $O_2B_1 = b - a$ and $O_2B_2 = b + a$
+- Design guide: $\mu \ge 40^\circ$
+
+**Find:** the crank length $a$, the coupler length $b$, and the smallest transmission angle.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **End positions of the rocker pin.** $c\cos 60^\circ = 30$ mm and $c\sin 60^\circ = 51.96$ mm:
+
+   $$B_1 = (120 - 30,\ 51.96) = (90,\ 51.96) \text{ mm}, \qquad B_2 = (120 + 30,\ 51.96) = (150,\ 51.96) \text{ mm}$$ ✅
+
+2. **Distances from $O_2$.**
+
+   $$O_2B_1 = \sqrt{90^2 + 51.96^2} = 103.92 \text{ mm}, \qquad O_2B_2 = \sqrt{150^2 + 51.96^2} = 158.75 \text{ mm}$$ ✅
+
+3. **Crank and coupler.**
+
+   $$a = \frac{158.75 - 103.92}{2} = 27.41 \text{ mm}, \qquad b = \frac{158.75 + 103.92}{2} = 131.33 \text{ mm}$$ ✅
+
+4. **Grashof check.** $s + l = 27.41 + 131.33 = 158.75$ mm and $p + q = 60 + 120 = 180$ mm. Grashof, with the crank shortest: a crank-rocker, as required. ✅
+
+5. **Smallest transmission angle**, at $\theta_2 = 0^\circ$, with $(d - a)^2 = 92.59^2 = 8572.7$:
+
+   $$\cos\mu_\text{min} = \frac{17248.6 + 3600 - 8572.7}{2 \times 131.33 \times 60} = \frac{12275.9}{15760.1} = 0.7789, \qquad \mu_\text{min} = 38.84^\circ$$
+
+   At $\theta_2 = 180^\circ$ the angle is $93.21^\circ$, only $3.2^\circ$ past a right angle, so $38.84^\circ$ is the worst. ✅
+
+6. **Answer and check.** <span data-check="27.41" data-unit="mm" data-label="Crank length a" /> <span data-check="131.33" data-unit="mm" data-label="Coupler length b" /> <span data-check="38.84" data-unit="deg" data-label="Smallest transmission angle" data-tol="0.3" /> The method gives $a = 27.41$ mm and $b = 131.33$ mm, and the smallest transmission angle is $38.84^\circ$, just under the $40^\circ$ guide. Check the swing: with $O_2B = b \mp a$ the law of cosines at $O_4$ gives $60.00^\circ$ and $120.00^\circ$, a swing of exactly $60^\circ$. The candidate gives the motion but misses the force guide by about one degree. Moving the swing, or making the ground longer, is the next iteration. You can set these four lengths in the four-bar simulator and read the transmission angle chart. ✅
+
+</Steps>
+
+</details>
+
 ## Summary and Course Conclusion
 
 <InArticleAd />

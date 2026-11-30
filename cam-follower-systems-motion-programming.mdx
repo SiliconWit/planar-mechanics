@@ -403,6 +403,196 @@ With a base circle that is too small, the pressure angle grows until the followe
 A faster rise (smaller $\beta$) or a higher lift (larger $h$) makes the profile steeper and raises the pressure angle, so the base circle must grow.
 :::
 
+## Engineering problems
+
+<InArticleAd />
+
+
+### Problem 1: Peaks of an indexing cam
+
+An automation line moves a pusher forward with a cam, once in each turn. The pusher must rise 25 mm over $120^\circ$ of cam turn with a cycloidal law, so that the motion starts and ends with no step of acceleration.
+
+**Given:**
+- Rise $h = 25$ mm over $\beta = 120^\circ$, cycloidal law ($C_v = 2.000$, $C_a = 2\pi = 6.283$)
+- Cam speed 120 rev/min, constant
+- $v_\text{max} = C_v\,h/\beta$ and $a_\text{max} = C_a\,h/\beta^2$, with $\beta$ in radians
+
+**Find:** the peak velocity and the peak acceleration of the pusher, in mm/s and m/s².
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Rise angle in radians.**
+
+   $$\beta = 120^\circ \times \frac{\pi}{180^\circ} = 2.094 \text{ rad}$$ ✅
+
+2. **Peaks for each radian of cam angle.**
+
+   $$v_\text{max} = \frac{2 \times 25}{2.094} = 23.87 \text{ mm/rad}, \qquad a_\text{max} = \frac{6.283 \times 25}{2.094^2} = 35.81 \text{ mm/rad}^2$$ ✅
+
+3. **Cam speed in rad/s.**
+
+   $$\omega = \frac{2\pi \times 120}{60} = 12.566 \text{ rad/s}$$ ✅
+
+4. **Peaks at this speed.**
+
+   $$v_\text{max} = 23.87 \times 12.566 = 300.0 \text{ mm/s}, \qquad a_\text{max} = 35.81 \times 12.566^2 = 5655 \text{ mm/s}^2 = 5.65 \text{ m/s}^2$$ ✅
+
+5. **Answer and check.** <span data-check="300" data-unit="mm/s" data-label="Peak velocity" /> <span data-check="5.65" data-unit="m/s²" data-label="Peak acceleration" /> The pusher peaks at 300.0 mm/s and 5.65 m/s². Check with time: the rise takes one third of a turn of 0.5 s, so $t = 0.1667$ s. The cycloidal peak velocity is twice the mean, $2 \times 25/0.1667 = 300$ mm/s. You can set this rise and speed in the cam simulator and read both peaks on its panel. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: The fastest a cam may run
+
+A cam lifts a follower 20 mm over $100^\circ$ with a cycloidal law. The follower spring can hold the follower on the cam only while the follower acceleration stays below 50 m/s². Above that, the follower leaves the cam and hits it again. Find the highest cam speed the design allows.
+
+**Given:**
+- Rise $h = 20$ mm over $\beta = 100^\circ$, cycloidal law ($C_a = 6.283$)
+- Highest allowed follower acceleration: 50 m/s² $= 50{,}000$ mm/s²
+- Follower mass 0.3 kg
+
+**Find:** the highest cam speed in rev/min, and the follower inertia force at that speed.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Rise angle in radians.** $\beta = 100^\circ = 1.745$ rad. ✅
+
+2. **Peak acceleration for each radian squared.**
+
+   $$a_\text{max} = \frac{6.283 \times 20}{1.745^2} = 41.25 \text{ mm/rad}^2$$ ✅
+
+3. **Highest speed.** The real acceleration is $41.25\,\omega^2$, and it must not pass the limit:
+
+   $$41.25\,\omega^2 = 50{,}000 \;\Rightarrow\; \omega = \sqrt{\frac{50{,}000}{41.25}} = 34.81 \text{ rad/s}$$ ✅
+
+4. **In rev/min.**
+
+   $$n = \frac{34.81 \times 60}{2\pi} = 332.5 \text{ rev/min}$$ ✅
+
+5. **Inertia force at that speed.**
+
+   $$F = m\,a = 0.3 \times 50 = 15 \text{ N}$$ ✅
+
+6. **Answer and check.** <span data-check="332.5" data-unit="rev/min" data-label="Highest cam speed" /> <span data-check="15" data-unit="N" data-label="Follower inertia force" /> The cam may run up to 332.5 rev/min, where the follower needs 15 N to follow the cam. Check: the acceleration grows with the square of the speed, so at twice the speed the follower would need four times the force, 60 N. A simple harmonic rise would allow about 375 rev/min for the same limit, because its $C_a$ is lower, but its acceleration steps where it meets a dwell. The cycloidal law is the right choice. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: Base circle for a roller follower
+
+A cam on a packaging machine lifts a roller follower 20 mm over $100^\circ$ with a cycloidal rise. The follower guide allows a pressure angle up to $30^\circ$. To keep the cam small, the designer wants the smallest base circle that works.
+
+```text
+              ▲  the follower moves along this line
+              │
+              │
+           ┌─────┐
+           │  o  │  roller centre, roller radius R_r
+           └─────┘
+              │
+              │  distance R_p + s from the cam centre,
+              │  with R_p = R_b + R_r and s = 0 at the start of the rise
+              │
+              o  cam centre, base circle radius R_b
+
+```
+
+**Given:**
+- Rise $h = 20$ mm over $\beta = 100^\circ$, cycloidal
+- Roller radius $R_r = 10$ mm
+- Pressure angle limit $\phi_\text{allow} = 30^\circ$
+- Mid-rise estimate for a roller follower: $R_p \ge \dfrac{2h/\beta}{\tan\phi_\text{allow}} - \dfrac{h}{2}$, with $R_p = R_b + R_r$
+- A calculation at every point of the rise gives a peak pressure angle of $30.66^\circ$ at $R_b = 19.7$ mm, $30.46^\circ$ at $R_b = 20$ mm and $29.81^\circ$ at $R_b = 21$ mm
+
+**Find:** the smallest base circle from the mid-rise estimate, and the smallest whole-millimetre base circle that keeps the true peak under $30^\circ$.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Slope at mid-rise.** $\beta = 100^\circ = 1.745$ rad:
+
+   $$\frac{2h}{\beta} = \frac{2 \times 20}{1.745} = 22.92 \text{ mm/rad}$$ ✅
+
+2. **Prime circle from the estimate.**
+
+   $$R_p \ge \frac{22.92}{\tan 30^\circ} - \frac{20}{2} = \frac{22.92}{0.5774} - 10 = 39.70 - 10 = 29.70 \text{ mm}$$ ✅
+
+3. **Base circle.** The roller centre runs on the prime circle, so subtract the roller radius:
+
+   $$R_b = R_p - R_r = 29.70 - 10 = 19.70 \text{ mm}$$ ✅
+
+4. **Round up against the true peak.** The mid-rise estimate is a little low. At $19.7$ mm and $20$ mm the true peak is above $30^\circ$. At $21$ mm it is $29.81^\circ$, inside the limit. ✅
+
+5. **Answer and check.** <span data-check="19.7" data-unit="mm" data-label="Base circle from the estimate" /> <span data-check="21" data-unit="mm" data-label="Smallest whole-millimetre base circle" data-tol="0.1" /> The estimate gives $R_b = 19.7$ mm, and the design needs $R_b = 21$ mm. Check the estimate at 21 mm: $\tan\phi \approx 22.92/(31 + 10) = 0.559$, so $\phi \approx 29.2^\circ$, about half a degree below the true $29.81^\circ$, as expected. Leaving out the roller radius would give a base circle 10 mm too large: the roller does part of the work. You can set this program in the cam simulator and read the pressure-angle chart at each base radius. ✅
+
+</Steps>
+
+</details>
+
+### Problem 4: Spring force for a carton pusher cam
+
+A carton packing machine handles 120 cartons a minute. A cam turns once for each carton, and a pusher on its follower must move 30 mm in 0.1 s with a cycloidal rise. In the second half of the rise the follower slows down, and only its spring keeps it on the cam.
+
+```text
+s (mm)
+ 30 ┤            ─────── dwell ───────────
+    │           ╱                         ╲
+    │   rise   ╱                           ╲  fall
+    │         ╱                             ╲
+  0 ┼─────────                               ────────────────► cam angle
+         dwell
+    one turn of the cam = one carton = 0.5 s
+    rise of 30 mm in 0.1 s, cycloidal
+```
+
+**Given:**
+- 120 cartons per minute, one cam turn per carton
+- Rise $h = 30$ mm in $t = 0.1$ s, cycloidal law ($C_v = 2.000$, $C_a = 6.283$)
+- Mass of the follower and the pusher: 0.5 kg; the follower moves horizontally, so gravity does not act along it
+
+**Find:** the rise angle, the peak follower velocity, and the smallest spring force that keeps the follower on the cam at the point of greatest deceleration.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Cam speed.** 120 turns a minute is 2 turns a second, so one turn takes 0.5 s:
+
+   $$\omega = 2\pi \times 2 = 12.566 \text{ rad/s}$$ ✅
+
+2. **Rise angle.** The rise takes 0.1 s of the 0.5 s turn:
+
+   $$\beta = 360^\circ \times \frac{0.1}{0.5} = 72^\circ = 1.2566 \text{ rad}$$ ✅
+
+3. **Peak velocity.**
+
+   $$v_\text{max} = \frac{2h}{\beta}\,\omega = \frac{2 \times 30}{1.2566} \times 12.566 = 47.75 \times 12.566 = 600 \text{ mm/s}$$ ✅
+
+4. **Peak acceleration.** The cycloidal law has equal peaks of acceleration and deceleration, at the quarter points of the rise:
+
+   $$a_\text{max} = \frac{6.283 \times 30}{1.2566^2} \times 12.566^2 = 119.37 \times 157.91 = 18{,}850 \text{ mm/s}^2 = 18.85 \text{ m/s}^2$$ ✅
+
+5. **Spring force.** At the three-quarter point the follower must slow at 18.85 m/s². The cam can only push, so the spring must supply that force:
+
+   $$F_\text{spring} \ge m\,a_\text{max} = 0.5 \times 18.85 = 9.42 \text{ N}$$ ✅
+
+6. **Answer and check.** <span data-check="72" data-unit="deg" data-label="Rise angle" data-tol="0.5" /> <span data-check="600" data-unit="mm/s" data-label="Peak velocity" /> <span data-check="9.42" data-unit="N" data-label="Smallest spring force" /> The rise takes $72^\circ$ of cam turn, the pusher peaks at 600 mm/s, and the spring must give at least 9.42 N at that point. Check with time alone: the peaks depend only on $h$ and the rise time $t$, so $v_\text{max} = 2h/t = 600$ mm/s and $a_\text{max} = 2\pi h/t^2 = 2\pi \times 0.03/0.01 = 18.85$ m/s². In practice choose a spring with a margin above 9.42 N, because friction and wear add to the load. ✅
+
+</Steps>
+
+</details>
+
 ## Summary and Next Steps
 
 <InArticleAd />

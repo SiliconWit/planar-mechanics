@@ -844,6 +844,227 @@ print(f"w3/w2 = {w3:.3f}, w4/w2 = {w4:.3f}")   # w3/w2 = -0.039, w4/w2 = 0.458 (
 - **Find the real peak.** The greatest speed is not at mid-stroke, and parts must be sized for the true maximum.
 - **Draw first, then confirm.** The polygon and the loop are two separate routes. When they agree, both are right.
 
+## Engineering problems
+
+<InArticleAd />
+
+
+### Problem 1: How fast a loading dock lift rises
+
+A loading dock lift raises pallets to the level of a truck bed. A horizontal actuator between the two base pins closes the scissor. At the instant in the question, the arms turn at a known rate, and the controller needs the platform speed and the speed of the actuator.
+
+```text
+      platform
+   o═══════════o   ▲
+    ╲         ╱    │
+     ╲       ╱     │
+      ╲     ╱      │    arm length L, one stage
+       ╲   ╱       │
+        ╲ ╱        │
+         ╳         │ h
+        ╱ ╲        │
+       ╱   ╲       │
+      ╱     ╲      │
+     ╱θ      ╲     │
+    ╱         ╲    │
+   o═══════════o   ▼
+   ◄─── S ─────►
+       base
+```
+
+**Given:**
+- Arm length $L = 400$ mm, one stage ($n = 1$), as the Loading Dock preset of the scissor lift simulator
+- Scissor angle $\theta = 30^\circ$, rising at $\dot\theta = 0.2$ rad/s
+- Height $h = nL\sin\theta$ and spread $S = L\cos\theta$
+
+**Find:** the platform velocity and the speed at which the spread between the base pins closes.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Platform velocity.** Differentiate the height:
+
+   $$v_\text{platform} = nL\cos\theta\,\dot\theta = 1 \times 400 \times 0.8660 \times 0.2 = 69.28 \text{ mm/s}$$ ✅
+
+2. **Rate of change of the spread.** Differentiate $S = L\cos\theta$:
+
+   $$\dot S = -L\sin\theta\,\dot\theta = -400 \times 0.5 \times 0.2 = -40.00 \text{ mm/s}$$
+
+   The minus sign says the spread gets shorter while the platform rises. ✅
+
+3. **Velocity ratio.** Divide the two:
+
+   $$\frac{v_\text{platform}}{\lvert\dot S\rvert} = \frac{\cos\theta}{\sin\theta} = \cot 30^\circ = 1.732$$ ✅
+
+4. **Answer and check.** <span data-check="69.28" data-unit="mm/s" data-label="Platform velocity" /> <span data-check="40" data-unit="mm/s" data-label="Closing speed of the spread" /> The platform rises at 69.28 mm/s while the spread closes at 40.00 mm/s. Check: at $45^\circ$ the ratio $\cot\theta$ would be exactly 1. Below $45^\circ$ the platform moves faster than the actuator, so the actuator must push harder than the load, which agrees with the force analysis of the scissor lift. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: Piston speed of an air compressor
+
+A single-cylinder air compressor has an in-line slider-crank. The designer checks the piston speed at one crank angle to size the valve timing, and needs the angular velocity of the rod for the bearing check.
+
+```text
+                A o  crank pin
+                 ╱ ╲
+                ╱   ╲
+crank r        ╱     ╲   rod l
+              ╱       ╲
+             ╱         ╲
+            ╱           ╲
+           ╱  θ          ╲ ┌──────────┐
+       O₂ o ─ ─ ─ ─ ─ ─ ─ o│  piston  │ ──► +x
+                           └──────────┘
+                      wrist pin
+```
+
+**Given:**
+- Crank $r = 30$ mm, rod $l = 120$ mm, no offset (the Air Compressor preset of the crank-slider simulator)
+- Crank speed 90 rev/min, constant
+- Crank angle $\theta = 60^\circ$
+- Exact relations: $V_P = -r\omega\left(\sin\theta + \dfrac{r\sin\theta\cos\theta}{l\cos\phi}\right)$ and $\omega_3 = -\dfrac{r\omega\cos\theta}{l\cos\phi}$, with $\sin\phi = r\sin\theta/l$
+
+**Find:** the piston velocity and the angular velocity of the rod at $\theta = 60^\circ$.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Crank speed in rad/s.**
+
+   $$\omega = \frac{2\pi \times 90}{60} = 9.425 \text{ rad/s}, \qquad r\omega = 30 \times 9.425 = 282.74 \text{ mm/s}$$ ✅
+
+2. **Rod angle.**
+
+   $$\sin\phi = \frac{30 \sin 60^\circ}{120} = 0.2165, \qquad \phi = 12.50^\circ, \qquad \cos\phi = 0.9763$$ ✅
+
+3. **Piston velocity.** The second term is $\dfrac{30 \times 0.8660 \times 0.5}{120 \times 0.9763} = 0.1109$:
+
+   $$V_P = -282.74\,(0.8660 + 0.1109) = -282.74 \times 0.9769 = -276.21 \text{ mm/s}$$ ✅
+
+4. **Rod angular velocity.**
+
+   $$\omega_3 = -\frac{282.74 \times 0.5}{120 \times 0.9763} = -1.207 \text{ rad/s}$$ ✅
+
+5. **Answer and check.** <span data-check="-276.2" data-unit="mm/s" data-label="Piston velocity" /> <span data-check="-1.207" data-unit="rad/s" data-label="Rod angular velocity" /> The piston moves at $-276.2$ mm/s, toward the crank, and the rod turns at $-1.207$ rad/s, clockwise, against the crank. Check: the normalised value $V_P/(r\omega) = -0.977$ lies between the $-0.866$ of a rod of infinite length ($\sin 60^\circ$) and the peak of about $-1.03$ for $l/r = 4$, which comes near $77^\circ$. You can load the Air Compressor preset in the crank-slider simulator and read the velocity chart at $60^\circ$. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: Speed and torque of the folding blade
+
+The carton erector of the position problems folds a flap with a four-bar. At the instant the crank stands straight up, the position analysis gave the coupler and follower angles. The motor turns the crank at 12 rad/s. Find how fast the blade moves and how much the linkage multiplies the motor torque at this instant.
+
+```text
+         A o──────────────────────────o B
+           │    coupler b = 110       │
+crank a    │                          │ follower c = 70
+= 30       │                          │ (folding blade)
+           │                          │
+           │                          │
+        O₂ o──────────────────────────o O₄
+                 ground d = 90
+```
+
+**Given:**
+- Crank $a = 30$ mm, coupler $b = 110$ mm, follower $c = 70$ mm, ground $d = 90$ mm
+- $\theta_2 = 90^\circ$, $\theta_3 = 20.65^\circ$, $\theta_4 = 79.35^\circ$ (open mode)
+- Crank speed $\omega_2 = 12$ rad/s, counterclockwise
+- $\omega_3 = \dfrac{a\,\omega_2\sin(\theta_4 - \theta_2)}{b\,\sin(\theta_3 - \theta_4)}$ and $\omega_4 = \dfrac{a\,\omega_2\sin(\theta_2 - \theta_3)}{c\,\sin(\theta_4 - \theta_3)}$
+
+**Find:** the angular velocities of the coupler and the blade, and the ideal mechanical advantage $\omega_2/\omega_4$.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Angle differences.** $\theta_4 - \theta_2 = -10.65^\circ$, $\theta_3 - \theta_4 = -58.70^\circ$, $\theta_2 - \theta_3 = 69.35^\circ$. ✅
+
+2. **Coupler angular velocity.**
+
+   $$\omega_3 = \frac{30 \times 12 \times \sin(-10.65^\circ)}{110 \times \sin(-58.70^\circ)} = \frac{-66.51}{-93.99} = 0.708 \text{ rad/s}$$ ✅
+
+3. **Blade angular velocity.**
+
+   $$\omega_4 = \frac{30 \times 12 \times \sin 69.35^\circ}{70 \times \sin 58.70^\circ} = \frac{336.87}{59.81} = 5.632 \text{ rad/s}$$ ✅
+
+4. **Mechanical advantage.**
+
+   $$\text{MA} = \frac{\omega_2}{\omega_4} = \frac{12}{5.632} = 2.131$$ ✅
+
+5. **Answer and check.** <span data-check="0.708" data-unit="rad/s" data-label="Coupler angular velocity" /> <span data-check="5.632" data-unit="rad/s" data-label="Blade angular velocity" /> <span data-check="2.131" data-label="Mechanical advantage" /> The coupler turns at 0.708 rad/s and the blade at 5.632 rad/s, both counterclockwise like the crank. The ideal linkage gives the blade 2.131 times the motor torque at this instant. Check with the velocity of $B$: as a point on the follower it moves at $c\,\omega_4 = 70 \times 5.632 = 394.2$ mm/s. As a point reached through the crank and the coupler, its velocity is $\vec V_A + \vec V_{B/A}$, with $V_A = 30 \times 12 = 360$ mm/s along $-x$ and $V_{B/A} = 110 \times 0.708 = 77.8$ mm/s at right angles to the coupler. The $x$ parts give $-360 - 77.8\sin 20.65^\circ = -387.4$ mm/s and $-394.2\sin 79.35^\circ = -387.4$ mm/s. They agree. ✅
+
+</Steps>
+
+</details>
+
+### Problem 4: Rubbing speed at the engine pins
+
+Wear in a plain bearing grows with the speed at which the two surfaces rub. In an engine the crank pin carries the rod, the rod turns one way while the crank turns the other, and the rubbing speed is larger than the crank speed alone suggests.
+
+```text
+                A o  crank pin
+                 ╱ ╲
+                ╱   ╲
+crank r        ╱     ╲   rod l
+              ╱       ╲
+             ╱         ╲
+            ╱           ╲
+           ╱  θ          ╲ ┌──────────┐
+       O₂ o ─ ─ ─ ─ ─ ─ ─ o│  piston  │ ──► +x
+                           └──────────┘
+                      wrist pin
+```
+
+**Given:**
+- Crank $r = 40$ mm, rod $l = 160$ mm, no offset (the IC Engine preset of the crank-slider simulator)
+- Crank speed 3000 rev/min, counterclockwise, constant
+- Crank angle $\theta = 45^\circ$
+- Crank pin radius 12 mm, wrist pin radius 8 mm
+- Rubbing velocity at a pin $v_\text{rub} = r_p\lvert\omega_i - \omega_j\rvert$, with signed angular velocities
+
+**Find:** the angular velocity of the rod, and the rubbing velocity at the crank pin and at the wrist pin.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Crank speed.**
+
+   $$\omega_2 = \frac{2\pi \times 3000}{60} = 314.16 \text{ rad/s}$$ ✅
+
+2. **Rod angle.**
+
+   $$\sin\phi = \frac{40 \sin 45^\circ}{160} = 0.1768, \qquad \phi = 10.18^\circ, \qquad \cos\phi = 0.9843$$ ✅
+
+3. **Rod angular velocity.**
+
+   $$\omega_3 = -\frac{r\omega_2\cos\theta}{l\cos\phi} = -\frac{40 \times 314.16 \times 0.7071}{160 \times 0.9843} = -\frac{8885.8}{157.48} = -56.42 \text{ rad/s}$$
+
+   The rod turns clockwise while the crank turns counterclockwise. ✅
+
+4. **Crank pin.** The crank and the rod meet here, so their angular velocities subtract, with signs:
+
+   $$v_\text{rub} = 12 \times \lvert 314.16 - (-56.42)\rvert = 12 \times 370.58 = 4447 \text{ mm/s}$$ ✅
+
+5. **Wrist pin.** The rod meets the piston, which does not turn ($\omega = 0$):
+
+   $$v_\text{rub} = 8 \times \lvert -56.42 - 0\rvert = 451 \text{ mm/s}$$ ✅
+
+6. **Answer and check.** <span data-check="-56.42" data-unit="rad/s" data-label="Rod angular velocity" /> <span data-check="4447" data-unit="mm/s" data-label="Rubbing velocity at the crank pin" /> <span data-check="451" data-unit="mm/s" data-label="Rubbing velocity at the wrist pin" /> The rod turns at $-56.42$ rad/s. The crank pin rubs at 4447 mm/s (4.45 m/s) and the wrist pin at 451 mm/s. Check: if you forget the sign of $\omega_3$ you get $12 \times (314.16 - 56.42) = 3093$ mm/s, 30% too low. The rod turns against the crank, so its turning adds to the rubbing. The crank pin needs a much better bearing than the wrist pin. ✅
+
+</Steps>
+
+</details>
+
 ## Summary and next steps
 
 <InArticleAd />

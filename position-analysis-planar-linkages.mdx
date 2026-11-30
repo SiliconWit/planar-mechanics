@@ -835,6 +835,283 @@ Metal is removed only on the cutting stroke, so the return should take as little
 - **Solve the whole range.** Links collide and bind at the ends of the travel more often than in the middle.
 - **Find the limit positions.** They set the ends of the stroke and the self-locking points.
 
+## Engineering problems
+
+<InArticleAd />
+
+
+### Problem 1: How far a wiper swings
+
+A wiper drive on a machine window turns a small motor crank all the way round, and a four-bar turns that into a back-and-forth swing of the wiper shaft at $O_4$. Before ordering parts, check that the crank can turn fully and find how far the wiper swings.
+
+```text
+         A o────────────────────────────o B
+          ╱        coupler b            │
+ crank a ╱                              │ follower c
+        ╱                               │ (wiper shaft at O₄)
+       ╱                                │
+   O₂ o─────────────────────────────────o O₄
+                 ground d
+```
+
+**Given:**
+- Crank $a = 30$ mm, coupler $b = 160$ mm, follower $c = 45$ mm, ground $d = 150$ mm
+- The crank is the input and turns on $O_2$; the wiper is fixed to the follower at $O_4$
+
+**Find:** whether the crank can turn fully, and the total swing angle of the wiper.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Sort the lengths for the Grashof test.** Shortest $s = 30$ mm (crank), longest $l = 160$ mm (coupler), others $p = 45$ mm and $q = 150$ mm:
+
+   $$s + l = 30 + 160 = 190 \text{ mm}, \qquad p + q = 45 + 150 = 195 \text{ mm}$$ ✅
+
+2. **Classify.** $190 \le 195$, so the linkage is Grashof. The shortest link is the crank, so it is a crank-rocker: the crank turns fully and the follower swings. ✅
+
+3. **Find the two limit positions.** At each end of the swing the crank and the coupler lie on one line. Folded, the distance $O_2B$ is $b - a = 130$ mm. Stretched, it is $b + a = 190$ mm. ✅
+
+4. **Follower angle at each limit**, by the law of cosines in triangle $O_2O_4B$. The angle $\gamma$ at $O_4$ is between the ground and the follower:
+
+   $$\cos\gamma_1 = \frac{d^2 + c^2 - (b-a)^2}{2dc} = \frac{22500 + 2025 - 16900}{13500} = 0.5648, \qquad \gamma_1 = 55.61^\circ$$
+
+   $$\cos\gamma_2 = \frac{22500 + 2025 - 36100}{13500} = -0.8574, \qquad \gamma_2 = 149.03^\circ$$ ✅
+
+5. **Answer and check.** <span data-check="190" data-unit="mm" data-label="s + l" data-tol="0.1" /> <span data-check="195" data-unit="mm" data-label="p + q" data-tol="0.1" /> <span data-check="93.42" data-unit="deg" data-label="Swing of the wiper" /> The crank turns fully ($190 \le 195$ mm), and the wiper swings $\gamma_2 - \gamma_1 = 149.03^\circ - 55.61^\circ = 93.42^\circ$. Check: the margin in the Grashof test is only 5 mm, so a coupler 6 mm longer would stop the crank from turning fully. Hold the coupler length to a tight tolerance. You can set these four lengths in the four-bar simulator and watch the follower swing between its two limits. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: Height range of a scissor work table
+
+A scissor work table on an assembly line lifts parts to the height of the operator. The table must reach from 150 mm to 400 mm above its base. A horizontal actuator between the two base pins sets the spread $S$.
+
+```text
+      platform
+   o═══════════o   ▲
+    ╲         ╱    │
+     ╲       ╱     │
+      ╲     ╱      │    arm length L, one stage
+       ╲   ╱       │
+        ╲ ╱        │
+         ╳         │ h
+        ╱ ╲        │
+       ╱   ╲       │
+      ╱     ╲      │
+     ╱θ      ╲     │
+    ╱         ╲    │
+   o═══════════o   ▼
+   ◄─── S ─────►
+       base
+```
+
+**Given:**
+- Arm length $L = 450$ mm, one stage ($n = 1$), as the Work Table preset of the scissor lift simulator
+- Platform height $h = nL\sin\theta$ and spread $S = L\cos\theta$
+- Required height range: $h = 150$ mm to $400$ mm
+
+**Find:** the scissor angles at the lowest and the highest platform positions, and the travel of the actuator between them.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Lowest position.**
+
+   $$\sin\theta_\text{min} = \frac{h}{nL} = \frac{150}{450} = 0.3333, \qquad \theta_\text{min} = 19.47^\circ$$ ✅
+
+2. **Highest position.**
+
+   $$\sin\theta_\text{max} = \frac{400}{450} = 0.8889, \qquad \theta_\text{max} = 62.73^\circ$$ ✅
+
+3. **Spread at each end.**
+
+   $$S_\text{low} = 450\cos 19.47^\circ = 424.3 \text{ mm}, \qquad S_\text{high} = 450\cos 62.73^\circ = 206.2 \text{ mm}$$ ✅
+
+4. **Answer and check.** <span data-check="19.47" data-unit="deg" data-label="Lowest scissor angle" data-tol="0.3" /> <span data-check="62.73" data-unit="deg" data-label="Highest scissor angle" data-tol="0.3" /> <span data-check="218.1" data-unit="mm" data-label="Actuator travel" /> The arms work from $19.47^\circ$ to $62.73^\circ$, and the actuator must travel $424.3 - 206.2 = 218.1$ mm. Check: the platform rises 250 mm for 218.1 mm of actuator travel, so the motion is not one to one. The force analysis later shows that the low end, near $19^\circ$, is where the actuator works hardest. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: Stroke and timing of an offset press
+
+A small mechanical press drives its ram with a slider-crank. The line of the ram is 10 mm off the crank centre. This offset makes the two strokes take slightly different times, and the press designer wants to know how much.
+
+```text
+                A o
+                 ╱ ╲
+                ╱   ╲
+crank r = 60   ╱     ╲   rod l = 180
+              ╱       ╲
+             ╱         ╲ ┌─────────┐
+            ╱           o│   ram   │  ─ ─ ─ ─ line of the ram  ▲
+           ╱             └─────────┘                           │ e = 10 mm
+       O₂ o ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ x axis             ┴
+
+```
+
+**Given:**
+- Crank $r = 60$ mm, rod $l = 180$ mm, offset $e = 10$ mm (the Hydraulic Press preset of the crank-slider simulator)
+- Slider position $s = r\cos\theta + \sqrt{l^2 - (r\sin\theta - e)^2}$, crank angle $\theta$ counterclockwise
+- The crank turns counterclockwise at constant speed
+
+**Find:** the ram position at $\theta = 45^\circ$, the stroke, and the time ratio of the two strokes.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Ram position at $45^\circ$.** First the vertical term:
+
+   $$r\sin\theta - e = 60(0.7071) - 10 = 32.43 \text{ mm}$$
+
+   $$s = 60\cos 45^\circ + \sqrt{180^2 - 32.43^2} = 42.43 + 177.06 = 219.48 \text{ mm}$$
+
+   The rod angle is $\phi = \arcsin(32.43/180) = 10.38^\circ$. ✅
+
+2. **The two dead centres.** The ram stops where the crank and the rod lie on one line. Stretched out, the pin $O_2$ is $l + r$ from the ram pin; folded, it is $l - r$:
+
+   $$s_\text{out} = \sqrt{(l + r)^2 - e^2} = \sqrt{240^2 - 10^2} = 239.79 \text{ mm}$$
+
+   $$s_\text{in} = \sqrt{(l - r)^2 - e^2} = \sqrt{120^2 - 10^2} = 119.58 \text{ mm}$$ ✅
+
+3. **Stroke.**
+
+   $$\text{stroke} = 239.79 - 119.58 = 120.21 \text{ mm}$$ ✅
+
+4. **Crank angles at the dead centres.**
+
+   $$\theta_\text{out} = \arcsin\frac{e}{l + r} = \arcsin\frac{10}{240} = 2.39^\circ, \qquad \theta_\text{in} = 180^\circ + \arcsin\frac{e}{l - r} = 180^\circ + 4.78^\circ = 184.78^\circ$$ ✅
+
+5. **Crank angle for each stroke.** From $\theta_\text{out}$ to $\theta_\text{in}$ the ram moves in, through $184.78^\circ - 2.39^\circ = 182.39^\circ$. It moves out through the rest, $360^\circ - 182.39^\circ = 177.61^\circ$. ✅
+
+6. **Answer and check.** <span data-check="219.48" data-unit="mm" data-label="Ram position at 45°" /> <span data-check="120.21" data-unit="mm" data-label="Stroke" /> <span data-check="1.027" data-label="Time ratio of the two strokes" data-tol="0.005" /> The ram is 219.48 mm from $O_2$ at $45^\circ$, the stroke is 120.21 mm, and the time ratio is $182.39/177.61 = 1.027$. Check: with no offset the stroke would be exactly $2r = 120$ mm and the ratio exactly 1. A 10 mm offset changes them very little. The Quick-Return preset, with a 50 mm offset on a shorter rod, gives about 1.6. ✅
+
+</Steps>
+
+</details>
+
+### Problem 4: Design a shaper for a quick return
+
+A shaper cuts only on its forward stroke, so the designer wants the cut to take twice as long as the return. The drive is the crank and slotted lever: a crank turns about $C$, its block slides in a lever that swings about $A$, and the top of the lever at $P$ drives the ram.
+
+```text
+         ◄──────── stroke ────────►
+        P₁ o ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ o P₂     ram
+            ╲                   ╱
+             ╲     lever       ╱
+              ╲               ╱
+               ╲    ┌───┐    ╱
+                ╲   │ C │   ╱          crank r turns about C
+                 ╲  └───┘  ╱
+                  ╲   │   ╱
+                   ╲  │  ╱  AC
+                    ╲ │ ╱
+                      o A  fixed pivot of the lever
+```
+
+**Given:**
+- Crank radius $r = 100$ mm
+- Required time ratio, cutting to return: 2
+- Required ram stroke: 400 mm
+- At each end of the swing the crank is at right angles to the lever, so $\sin\varphi = r/AC$, where $\varphi$ is the half-swing of the lever
+
+**Find:** the distance $AC$ between the fixed centres and the lever length $AP$.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Crank angles for the two strokes.** The crank turns at constant speed, so the angles are in the ratio of the times:
+
+   $$\alpha_\text{cutting} = 2\,\alpha_\text{return}, \qquad \alpha_\text{cutting} + \alpha_\text{return} = 360^\circ \;\Rightarrow\; \alpha_\text{return} = 120^\circ, \quad \alpha_\text{cutting} = 240^\circ$$ ✅
+
+2. **Half-swing of the lever.** The return angle is $180^\circ - 2\varphi$:
+
+   $$180^\circ - 2\varphi = 120^\circ \;\Rightarrow\; \varphi = 30^\circ$$ ✅
+
+3. **Centre distance.**
+
+   $$AC = \frac{r}{\sin\varphi} = \frac{100}{0.5} = 200 \text{ mm}$$ ✅
+
+4. **Lever length for the stroke.** The stroke is $2\,AP\sin\varphi$:
+
+   $$AP = \frac{\text{stroke}}{2\sin\varphi} = \frac{400}{2 \times 0.5} = 400 \text{ mm}$$ ✅
+
+5. **Answer and check.** <span data-check="200" data-unit="mm" data-label="Centre distance AC" /> <span data-check="400" data-unit="mm" data-label="Lever length AP" /> Use $AC = 200$ mm and $AP = 400$ mm. Check forward: $\sin\varphi = 100/200 = 0.5$ gives $\varphi = 30^\circ$, a return angle of $120^\circ$, a cutting angle of $240^\circ$ and a ratio of exactly 2. The stroke is $2 \times 400 \times 0.5 = 400$ mm. A larger ratio would need $AC$ closer to $r$, and a longer lever for the same stroke. ✅
+
+</Steps>
+
+</details>
+
+### Problem 5: The folding blade of a carton erector
+
+A carton erector folds the side flap of each box with a four-bar. The motor turns the crank, and the folding blade is fixed to the follower. The control program must know the blade angle when the crank stands straight up, at $\theta_2 = 90^\circ$.
+
+```text
+         A o──────────────────────────o B
+           │    coupler b = 110       │
+crank a    │                          │ follower c = 70
+= 30       │                          │ (folding blade)
+           │                          │
+           │                          │
+        O₂ o──────────────────────────o O₄
+                 ground d = 90
+```
+
+**Given:**
+- Crank $a = 30$ mm, coupler $b = 110$ mm, follower $c = 70$ mm, ground $d = 90$ mm
+- Crank angle $\theta_2 = 90^\circ$, open assembly mode
+- Freudenstein constants $K_1 = d/a$, $K_2 = d/c$, $K_3 = (a^2 - b^2 + c^2 + d^2)/(2ac)$, $K_4 = d/b$, $K_5 = (c^2 - d^2 - a^2 - b^2)/(2ab)$
+
+**Find:** the follower angle $\theta_4$ and the coupler angle $\theta_3$.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Check that the crank turns fully.** $s + l = 30 + 110 = 140$ mm and $p + q = 70 + 90 = 160$ mm. Grashof, with the crank shortest, so it is a crank-rocker. ✅
+
+2. **Constants.**
+
+   $$K_1 = \frac{90}{30} = 3.000, \quad K_2 = \frac{90}{70} = 1.2857, \quad K_3 = \frac{900 - 12100 + 4900 + 8100}{2(30)(70)} = \frac{1800}{4200} = 0.4286$$ ✅
+
+3. **Quadratic for $\theta_4$**, with $\cos 90^\circ = 0$ and $\sin 90^\circ = 1$:
+
+   $$A = 0 - 3.000 - 0 + 0.4286 = -2.5714, \qquad B = -2, \qquad C = 3.000 - 0 + 0.4286 = 3.4286$$
+
+   $$B^2 - 4AC = 4 + 35.265 = 39.265, \qquad \sqrt{39.265} = 6.2662$$ ✅
+
+4. **Follower angle, open mode** (minus sign):
+
+   $$\theta_4 = 2\arctan\!\left(\frac{2 - 6.2662}{2(-2.5714)}\right) = 2\arctan(0.8295) = 79.35^\circ$$ ✅
+
+5. **Coupler angle.** $K_4 = 90/110 = 0.8182$ and $K_5 = (4900 - 8100 - 900 - 12100)/6600 = -2.4545$:
+
+   $$D = 0 - 3.000 + 0 - 2.4545 = -5.4545, \qquad E = -2, \qquad F = 3.000 + 0 - 2.4545 = 0.5455$$
+
+   $$\theta_3 = 2\arctan\!\left(\frac{2 - \sqrt{4 + 11.901}}{2(-5.4545)}\right) = 2\arctan(0.1822) = 20.65^\circ$$ ✅
+
+6. **Answer and check.** <span data-check="79.35" data-unit="deg" data-label="Follower angle θ4" data-tol="0.3" /> <span data-check="20.65" data-unit="deg" data-label="Coupler angle θ3" data-tol="0.3" /> $\theta_4 = 79.35^\circ$ and $\theta_3 = 20.65^\circ$. Put them back into the loop:
+
+   $$x: \; 30\cos 90^\circ + 110\cos 20.65^\circ - 70\cos 79.35^\circ - 90 = 0 + 102.93 - 12.93 - 90 = 0.00$$
+
+   $$y: \; 30\sin 90^\circ + 110\sin 20.65^\circ - 70\sin 79.35^\circ = 30 + 38.80 - 68.80 = 0.00$$
+
+   The loop closes, so both angles belong to the same open linkage. You can set these four lengths in the four-bar simulator and read the follower angle at a crank angle of $90^\circ$. ✅
+
+</Steps>
+
+</details>
+
 ## Summary and next steps
 
 <InArticleAd />

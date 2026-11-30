@@ -808,6 +808,206 @@ $$n = 7, \quad j_1 = 6 \quad \Rightarrow \quad \text{DOF} = 3(7-1) - 2(6) = 18 -
 3. **Verify before building.** Compute the mobility, then confirm it in a simulation, with most care where members are copied or parallel.
 </Steps>
 
+## Engineering problems
+
+<InArticleAd />
+
+
+### Problem 1: Two motors for a five-bar pick-and-place arm
+
+A pick-and-place machine moves small parts with a five-bar arm. Two cranks turn on fixed pivots in the frame, and two arms join the cranks to the suction cup at $P$. The designer wants to know how many motors the arm needs before choosing them.
+
+```text
+                       P  suction cup
+                       o
+                      ╱ ╲
+            link 3   ╱   ╲   link 4
+                    ╱     ╲
+                   ╱       ╲
+                A o         o D
+                  │         │
+         crank 2  │         │  crank 5
+                  │         │
+               O₂ o─────────o O₅
+                    frame 1
+```
+
+**Given:**
+- Links: frame 1, crank 2, link 3, link 4, crank 5
+- Joints: revolute pins at $O_2$, $A$, $P$, $D$ and $O_5$
+- No cam or gear contacts
+
+**Find:** the mobility of the arm, and the number of motors it needs.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Count the links, with the frame.** Frame, two cranks and two arms:
+
+   $$n = 5$$ ✅
+
+2. **Sort the joints.** All five joints are pins, so they are lower pairs. There is no contact:
+
+   $$j_1 = 5, \qquad j_2 = 0$$ ✅
+
+3. **Apply the Kutzbach-Grübler equation.**
+
+   $$M = 3(n-1) - 2j_1 - j_2 = 3(5-1) - 2(5) - 0 = 12 - 10 = 2$$ ✅
+
+4. **Answer and check.** <span data-check="2" data-label="Mobility" data-tol="0.1" /> <span data-check="2" data-label="Number of motors" data-tol="0.1" /> The arm has $M = 2$, so it needs two motors, one at $O_2$ and one at $O_5$. Check against the four-bar: the five-bar has one more link and one more pin. The link adds 3 freedoms and the pin removes 2, so the mobility rises by 1, from 1 to 2. Two motor angles fix the point $P$, which is what a machine that places parts on a plane needs. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: Three links on one pin in a press drive
+
+A mechanical press drives its ram with a six-bar linkage. The crank turns a coupler, the coupler swings a rocker, and a short link from the rocker pushes the ram down its guide. To save space, the coupler, the rocker and the link all share one pin at $B$.
+
+```text
+         crank 2         coupler 3
+   O₂ o──────────o A ─────────────────o B   one pin for links 3, 4 and 5
+                                     ╱│
+                          rocker 4  ╱ │
+                                   ╱  │ link 5
+                                  ╱   │
+                              O₄ o    │
+                                      o C
+                                   ┌──┴──┐
+                                ▓▓▓│ram 6│▓▓▓   guide in the frame
+                                ▓▓▓└─────┘▓▓▓
+```
+
+**Given:**
+- Links: frame 1 (with $O_2$, $O_4$ and the ram guide), crank 2, coupler 3, rocker 4, link 5, ram 6
+- Pins at $O_2$, $A$, $O_4$ and $C$, each joining two links
+- One pin at $B$ that joins coupler 3, rocker 4 and link 5
+- The ram slides in a straight guide in the frame
+- No cam or gear contacts
+
+**Find:** the number of links, the number of lower pairs, and the mobility of the press drive.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Count the links, with the frame.**
+
+   $$n = 6$$ ✅
+
+2. **Count the pin at $B$ correctly.** Three links meet there. $k$ links on one pin make $k - 1$ joints, so the pin at $B$ counts as $3 - 1 = 2$ joints. ✅
+
+3. **Sort all the joints.** Pins at $O_2$, $A$, $O_4$ and $C$ give 4. The pin at $B$ gives 2. The ram in its guide is a prismatic joint and gives 1. All are lower pairs:
+
+   $$j_1 = 4 + 2 + 1 = 7, \qquad j_2 = 0$$ ✅
+
+4. **Apply the equation.**
+
+   $$M = 3(6-1) - 2(7) - 0 = 15 - 14 = 1$$ ✅
+
+5. **Answer and check.** <span data-check="6" data-label="Number of links" data-tol="0.1" /> <span data-check="7" data-label="Number of lower pairs" data-tol="0.1" /> <span data-check="1" data-label="Mobility" data-tol="0.1" /> The press drive has $n = 6$, $j_1 = 7$ and $M = 1$: one motor on the crank drives the whole press, as a press should. If you count the pin at $B$ as one joint, you get $j_1 = 6$ and $M = 3$, which would mean three motors. A press with one flywheel and one crank clearly does not need three, so the wrong count is easy to find. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: A cam gripper driven through gears
+
+A packaging machine opens and closes a gripper jaw with a cam. A small pinion on the motor turns a large gear, and the cam is made in one piece with that gear. A roller on a swinging arm rests on the cam, and the arm is the jaw. The sketch shows which part touches which. Each line is one joint: a pin is a lower pair, and the teeth and the roller on the cam are contacts.
+
+```text
+                        ┌─────────────────── pin ────────────────────┐
+                        │                                            │
+   arm 4 ─── pin ─── frame 1 ─── pin ─── cam gear 3 ─── teeth ─── pinion 2
+    │                                        │
+    │ pin                                    │ roller on cam
+    │                                        │
+   roller 5 ─────────────────────────────────┘
+```
+
+**Given:**
+- Links: frame 1, pinion 2, cam gear 3 (the cam and the gear are one part), arm 4, roller 5
+- Pins: pinion to frame, cam gear to frame, arm to frame, roller to arm
+- Contacts: the gear teeth, and the roller on the cam
+
+**Find:** the mobility from the equation, and the number of motors the gripper needs.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Count the links.** The cam and its gear are one rigid part, so they are one link:
+
+   $$n = 5$$ ✅
+
+2. **Sort the joints.** The four pins are lower pairs. The gear teeth and the roller on the cam are contacts, so they are higher pairs:
+
+   $$j_1 = 4, \qquad j_2 = 2$$ ✅
+
+3. **Apply the equation.**
+
+   $$M = 3(5-1) - 2(4) - 2 = 12 - 8 - 2 = 2$$ ✅
+
+4. **Find the passive freedom.** The roller can spin on its own pin while the cam, the arm and the jaw stand still. That spin moves no output, so it is a passive degree of freedom. ✅
+
+5. **Answer and check.** <span data-check="2" data-label="Mobility from the equation" data-tol="0.1" /> <span data-check="1" data-label="Number of motors" data-tol="0.1" /> The equation gives $M = 2$, and one of the two is the passive spin of the roller, so the gripper needs one motor. Check: treat the roller as fixed to the arm. Then $n = 4$, $j_1 = 3$, $j_2 = 2$, and $M = 9 - 6 - 2 = 1$, the same useful mobility. ✅
+
+</Steps>
+
+</details>
+
+### Problem 4: Two cylinders on a loader arm
+
+The arm of a hydraulic loader crane on a truck has a boom and a stick. One cylinder lifts the boom and a second cylinder swings the stick. Each cylinder is two links, a body and a rod, with the rod sliding in the body. The sketch shows the links and the joints: each line is one joint, R for a pin and P for a slide.
+
+```text
+                 R                    R
+   frame 1 ──────────────── boom 2 ──────────────── stick 3
+      │                     │    │                     │
+      R                     R    R                     R
+      │                     │    │                     │
+   body 4 ────── P ────── rod 5  body 6 ────── P ────── rod 7
+```
+
+**Given:**
+- Links: frame 1, boom 2, stick 3, body 4 and rod 5 of the first cylinder, body 6 and rod 7 of the second cylinder
+- Pins: boom to frame, stick to boom, body 4 to frame, rod 5 to boom, body 6 to boom, rod 7 to stick
+- Slides: rod 5 in body 4, rod 7 in body 6
+- A design change under study adds a third cylinder, pinned to the frame at one end and to the stick at the other
+
+**Find:** the mobility of the arm with two cylinders, and the mobility with the third cylinder added.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Count the links.** Each cylinder is two links, so the arm has $n = 3 + 2 + 2 = 7$. ✅
+
+2. **Count the joints.** Six pins and two slides, all lower pairs:
+
+   $$j_1 = 6 + 2 = 8, \qquad j_2 = 0$$ ✅
+
+3. **Mobility with two cylinders.**
+
+   $$M = 3(7-1) - 2(8) = 18 - 16 = 2$$
+
+   Two freedoms, set by the two cylinder lengths. ✅
+
+4. **Add the third cylinder.** It brings 2 links (body and rod) and 3 joints (two pins and one slide):
+
+   $$n = 9, \quad j_1 = 11, \quad M = 3(9-1) - 2(11) = 24 - 22 = 2$$ ✅
+
+5. **Answer and check.** <span data-check="2" data-label="Mobility with two cylinders" data-tol="0.1" /> <span data-check="2" data-label="Mobility with three cylinders" data-tol="0.1" /> The arm has $M = 2$ with two cylinders and still $M = 2$ with three. A cylinder between two links adds $3 \times 2 = 6$ freedoms and removes $2 \times 3 = 6$, so it adds none. The third cylinder gives no new motion: with three cylinders on two freedoms, the control system must set the third length from the other two, or the cylinders push against each other. Check the count another way: if you take each cylinder as one link, you get $n = 5$, $j_1 = 6$ and $M = 0$, which says the arm cannot move. That is wrong, so a cylinder must be counted as two links and a slide. ✅
+
+</Steps>
+
+</details>
+
 ## Summary and next steps
 
 <InArticleAd />
