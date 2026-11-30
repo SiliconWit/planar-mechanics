@@ -1041,7 +1041,7 @@ crank a    │                          │ follower c = 70
 
 
 :::tip[Instrument it]
-A shaking force reaches you as vibration, and you can measure it. Fix a MEMS accelerometer (a small chip that measures acceleration) to the machine frame near the bearings: an ADXL345 for a first look, or the wider-band ADXL1002 to see the secondary part. Add a Hall sensor for the crank angle, so that each peak has a position. An [ESP32 or STM32](/education/sensor-actuator-interfacing-stm32/) samples both, and it can flag a balance problem before the mounts crack.
+A shaking force reaches you as vibration, and you can measure it. Fix a MEMS accelerometer (a small chip that measures acceleration) to the machine frame near the main bearing with a stud or strong epoxy: an ADXL345 for a first look, or the wider-band ADXL1002 to see the secondary component at twice crank speed. Add an A3144 Hall sensor for the crank angle, so that each peak has a position you can compare with your force analysis. Any logger can keep the trend; the [machine condition monitor](/build/machine-condition-monitor/) build alerts on a balance problem before the mounts crack.
 :::
 
 ### Acceleration results at a glance
