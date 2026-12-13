@@ -15,5 +15,5 @@
 <text x="89.9" y="302.4" fill="#374151" font-size="14" font-family="sans-serif" font-weight="600">&#952;</text>
 <text x="263.3" y="328.4" fill="#6b7280" font-size="12" font-family="sans-serif" font-weight="600">base</text>
 <text x="257.3" y="67.9" fill="#059669" font-size="12" font-family="sans-serif" font-weight="600">platform</text>
-<text x="50" y="396" fill="#6b7280" font-size="11.5" font-family="sans-serif">Choose a length scale, e.g. 1 cm = 40 mm. L = 300 mm, &#952; = 30&#176;, h = L sin&#952; = 150 mm.</text>
+<text x="50" y="396" fill="#6b7280" font-size="11.5" font-family="sans-serif">Choose a length scale, e.g. 1 cm = 50 mm. L = 300 mm, &#952; = 30&#176;, h = L sin&#952; = 150 mm.</text>
 </svg>
