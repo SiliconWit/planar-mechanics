@@ -50,5 +50,5 @@
 <text x="82" y="32" fill="#374151" font-size="11.5" font-family="sans-serif">transmission angle</text>
 <text x="254" y="308" fill="#6b7280" font-size="11.5" font-family="sans-serif" text-anchor="middle">crank angle &#952;&#8322; (deg)</text>
 <text x="14" y="148" fill="#6b7280" font-size="11.5" font-family="sans-serif" text-anchor="middle" transform="rotate(-90 14 148)">transmission angle &#956; (deg)</text>
-<text x="54" y="290" fill="#6b7280" font-size="10.5" font-family="sans-serif">Transmission angle dips to about 26 deg once per turn, around 0 deg (one poor-force zone).</text>
+<text x="54" y="290" fill="#6b7280" font-size="10.5" font-family="sans-serif">One dip per turn, to about 26 deg at 0 deg: one poor-force zone.</text>
 </svg>
