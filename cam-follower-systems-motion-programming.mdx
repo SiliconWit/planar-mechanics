@@ -308,7 +308,7 @@ The note printed inside this picture writes the base-circle radius as $R_s$. It 
 
 3. **Roller offset.** The standard method is to draw the pitch curve first and then move inward by the roller radius. The CAD model does the same when it sweeps the roller round the program. ✅
 
-4. **The offset is not always possible.** $\rho$ is the radius of curvature, the radius of the circle that fits the curve at one point. Where the pitch curve bulges outward and the roller radius $r_r$ comes near $\rho$, the roller cuts into the surface on both sides, and the cam no longer gives the programmed motion. This is **undercutting**. The usual rule is $\rho_{min} > 1.5\,r_r$. Step 3 checks it. ✅
+4. **The offset is not always possible.** $\rho$ is the radius of curvature, the radius of the circle that fits the curve at one point. Where the pitch curve bulges outward and the roller radius $r_r$ comes near $\rho$, the roller cuts into the surface on both sides, and the cam no longer gives the programmed motion. This is **undercutting**, and it begins once $\rho_{min}$ falls below $r_r$. A sound design keeps $\rho_{min}$ at 2 to 3 times $r_r$, so the surface is never close to sharp. Step 3 checks it. ✅
 
 </Steps>
 
