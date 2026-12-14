@@ -130,7 +130,8 @@ A toggle clamp has two links that come almost into one straight line as the hand
 - **Configuration:** Over-centre toggle clamp (a four-bar), resting just past dead centre
 - **Task:** Find the clamping force from the hand force, then check the pins and links
 - **Force data:** hand force $F_h = 100$ N, lock margin $\alpha = 5\degree$ (the angle of the links past dead centre), efficiency $\eta = 0.75$
-- **Sizing data:** pin diameter $d = 8$ mm, link thickness $t = 6$ mm and width $w = 20$ mm, moment arm $L_\text{arm} = 40$ mm, yield strength $350$ MPa, required safety factor $N = 2$
+- **Sizing data:** pin diameter $d = 8$ mm, link thickness $t = 6$ mm and width $w = 20$ mm, moment arm $L_\text{arm} = 40$ mm, yield strength $350$ MPa (take the shear yield as half of it), required safety factor $N = 2$
+- **Design force for the pins and links:** 800 N, because near the joints the forces inside the clamp are larger than the pad force
 :::
 
 ### Step 1: Force polygon for the clamp arm
@@ -252,6 +253,7 @@ The transmission angle shows where in its turn a four-bar passes force well, and
 - **Configuration:** Crank-rocker four-bar (the standard four-bar geometry)
 - **Task:** Find the transmission angle over a full turn of the crank, and the zones where force passes badly
 - **Link lengths:** crank $a = 40$, coupler $b = 120$, follower $c = 80$, ground $d = 100$ mm
+- **Guide:** a transmission angle $\mu$ (between coupler and follower, taken between $0\degree$ and $90\degree$) of at least $40\degree$ passes force well
 :::
 
 ### Step 1: Plot the transmission angle

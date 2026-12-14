@@ -268,6 +268,16 @@ A four-bar linkage is four rigid links joined by four pins into a closed loop, w
 - **Task:** Determine the mobility and the number of motors required
 - **Link lengths:** crank $a = 40$ mm, coupler $b = 120$ mm, follower (rocker) $c = 80$ mm, ground $d = 100$ mm
 
+**Given** (everything the three steps use):
+
+**The four links:**
+- **Link 1**: ground (the fixed bar of length $d$)
+- **Link 2**: crank (the input link, of length $a$, which the motor turns)
+- **Link 3**: coupler (the link of length $b$ that joins the crank to the follower and touches no fixed point)
+- **Link 4**: follower, also called the rocker (the output link, of length $c$)
+
+**The four joints** are all pin (revolute) connections: ground-crank ($O_2$), crank-coupler ($A$), coupler-follower ($B$), follower-ground ($O_4$).
+
 **What we need to calculate:**
 1. **Number of links** including ground
 2. **Joint types and counts** ($j_1$, $j_2$)
@@ -277,15 +287,6 @@ A four-bar linkage is four rigid links joined by four pins into a closed loop, w
 **Key Question:** How many independent inputs does a four-bar linkage need?
 :::
 
-<Card title="Equivalent system model" icon="document">
-**The four links:**
-- **Link 1**: ground (the fixed bar of length $d$)
-- **Link 2**: crank (the input link, of length $a$, which the motor turns)
-- **Link 3**: coupler (the link of length $b$ that joins the crank to the follower and touches no fixed point)
-- **Link 4**: follower, also called the rocker (the output link, of length $c$)
-
-**The four joints** are all pin (revolute) connections: ground-crank ($O_2$), crank-coupler ($A$), coupler-follower ($B$), follower-ground ($O_4$).
-</Card>
 
 ### Step 1: Count links and joints
 
@@ -382,15 +383,8 @@ The slider-crank changes rotation into motion along a straight line. Every pisto
 - **Task:** Determine mobility and compare it to the four-bar linkage
 - **Typical geometry:** crank $r = 50$ mm, connecting rod $l = 150$ mm, offset $e = 0$ (the offset is the distance from the crank pivot to the line of the piston)
 
-**What we need to calculate:**
-1. **Links and joints**, identifying the one prismatic joint
-2. **Mobility** from the Kutzbach-Grübler equation
-3. **Why** replacing a revolute joint by a prismatic joint leaves mobility unchanged
+**Given** (everything the three steps use):
 
-**Key Question:** Why does the slider-crank need exactly one input, as the four-bar does?
-:::
-
-<Card title="Equivalent system model" icon="document">
 **The four links:**
 - **Link 1**: engine block (ground)
 - **Link 2**: crank (input)
@@ -400,7 +394,15 @@ The slider-crank changes rotation into motion along a straight line. Every pisto
 **The four joints:**
 - **3 revolute joints**: crank-frame ($O_2$), crank-rod, rod-piston
 - **1 prismatic joint**: piston sliding in the cylinder
-</Card>
+
+**What we need to calculate:**
+1. **Links and joints**, identifying the one prismatic joint
+2. **Mobility** from the Kutzbach-Grübler equation
+3. **Why** replacing a revolute joint by a prismatic joint leaves mobility unchanged
+
+**Key Question:** Why does the slider-crank need exactly one input, as the four-bar does?
+:::
+
 
 ### Step 1: Count links and joints
 
@@ -491,16 +493,8 @@ So far the equation has agreed with the real mechanism. The scissor lift is the 
 - **Task:** Compute the raw mobility (the count straight from the equation), compare it to the observed motion, and explain the difference
 - **Model:** the base, the platform, and two identical scissor frames, one on each side of the platform, each made of two crossed arms. The hydraulic actuator only drives the freedom that exists, so it is not counted as a link.
 
-**What we need to calculate:**
-1. **Raw mobility** from the Kutzbach-Grübler equation
-2. **Observed mobility** (how the real lift moves)
-3. **The number of redundant constraints** that explains the difference
-4. **Verification** in the simulator
+**Given** (everything the four steps use):
 
-**Key Question:** The equation predicts that the platform cannot move, but warehouse lifts rise on one cylinder. Which is right, and why?
-:::
-
-<Card title="Equivalent system model" icon="document">
 **The six links:**
 - **Link 1**: base (ground)
 - **Link 2**: arm A of the near frame
@@ -518,7 +512,16 @@ So far the equation has agreed with the real mechanism. The scissor lift is the 
 A roller in a track is **not** a prismatic joint. The arm end can move along the track, and the arm can also turn about the roller, so the joint permits 2 freedoms and removes only 1. It is counted in $j_2$, like the cam contact. A true prismatic joint would stop the arm from turning, and the lift could not move at all.
 
 So each frame has 3 revolute joints and 2 roller joints, and the two frames together give $j_1 = 6$ and $j_2 = 4$.
-</Card>
+
+**What we need to calculate:**
+1. **Raw mobility** from the Kutzbach-Grübler equation
+2. **Observed mobility** (how the real lift moves)
+3. **The number of redundant constraints** that explains the difference
+4. **Verification** in the simulator
+
+**Key Question:** The equation predicts that the platform cannot move, but warehouse lifts rise on one cylinder. Which is right, and why?
+:::
+
 
 <div style={{ display: 'flex', justifyContent: 'center', width: '100%', margin: '1.25rem 0' }}>
   <TailwindWrapper>
@@ -636,15 +639,8 @@ A toggle clamp holds a workpiece with a large force from a light push of the han
 - **Task:** Determine mobility, then explain self-locking without changing the DOF count
 - **Position of interest:** the "toggle" position, where two of the links form one straight line. There the clamping force rises sharply and the clamp locks itself.
 
-**What we need to calculate:**
-1. **Links and joints**
-2. **Mobility** from the Kutzbach-Grübler equation
-3. **Why self-locking belongs to one position and is not a change in mobility**
+**Given** (everything the three steps use):
 
-**Key Question:** If the clamp has only one degree of freedom at every position, what happens at the toggle position that makes it lock?
-:::
-
-<Card title="Equivalent system model" icon="document">
 **The four links:**
 - **Link 1**: clamp base (ground)
 - **Link 2**: handle (input)
@@ -654,7 +650,15 @@ A toggle clamp holds a workpiece with a large force from a light push of the han
 **The four joints:** all revolute pins: handle-base ($O_2$), handle-main link ($A$), main link-clamp arm ($B$), clamp arm-base ($O_4$).
 
 The links and joints are connected in the same way as the four-bar in Application 1.
-</Card>
+
+**What we need to calculate:**
+1. **Links and joints**
+2. **Mobility** from the Kutzbach-Grübler equation
+3. **Why self-locking belongs to one position and is not a change in mobility**
+
+**Key Question:** If the clamp has only one degree of freedom at every position, what happens at the toggle position that makes it lock?
+:::
+
 
 <div style={{ display: 'flex', justifyContent: 'center', width: '100%', margin: '1.25rem 0' }}>
   <TailwindWrapper>

@@ -637,6 +637,7 @@ The toggle clamp is a four-bar, so its position at any handle angle comes from t
 - **Configuration:** Over-center toggle clamp (a four-bar)
 - **Task:** Find top-dead-center (TDC), the position where the handle link and the main link are collinear, which means they lie on one straight line
 - **Concept:** at the limit position the output stops and reverses. There the clamp gives a very large force and locks itself.
+- **Geometry** (the medium-duty clamp of the simulator): ground $O_2O_4 = 70$ mm, horizontal, with $O_4$ to the right of $O_2$; handle $O_2A = 40$ mm; main link $AB = 80$ mm; clamp arm $O_4B = 55$ mm. Joint $B$ sits above the line $O_2O_4$. The handle angle is measured at $O_2$ from the line $O_2O_4$
 :::
 
 ### Step 1: Draw the space diagram
@@ -653,6 +654,10 @@ The [graphical method](#methods-of-kinematic-analysis) finds the toggle position
 2. **Find top-dead-centre.** Swing the handle $O_2A$ until $O_2$, $A$ and $B$ are on one straight line. Check it with the straight edge of a set square. That is the toggle position. ✅
 
 3. **Measure.** Read the handle angle at the toggle position with the protractor. The clamp is designed around this angle. ✅
+
+4. **Check by calculation.** At the toggle position $O_2B = O_2A + AB = 120$ mm, so $O_2O_4B$ is a triangle with sides 70, 120 and 55 mm. The law of cosines gives the handle angle:
+
+   $$\cos\theta_{TDC} = \frac{120^2 + 70^2 - 55^2}{2(120)(70)} = 0.9688, \qquad \theta_{TDC} = 14.4^\circ$$ ✅
 
 </Steps>
 
